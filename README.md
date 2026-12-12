@@ -11,7 +11,7 @@ and Securities Commission (CNBV).
 - [x] Stage 0 — Project setup (uv, Git, folder structure)
 - [x] Stage 1 — Source assessment: data profiling and viability report
 - [x] Stage 2 — Extraction and quality rules in YAML
-- [ ] Stage 3 — Ingestion certification (CERTIFIED / REJECTED) with audit log
+- [x] Stage 3 — Ingestion certification (CERTIFIED / REJECTED) with audit log
 - [ ] Stage 4 — Data dictionary drafted with the Gemini API and approved by a human reviewer
 - [ ] Stage 5 — One-command run, GitHub Actions CI and documentation
 
