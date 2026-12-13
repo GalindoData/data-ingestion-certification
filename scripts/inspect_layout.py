@@ -28,7 +28,9 @@ def inspect(path: Path) -> list[str]:
     print(f"\n== {path.name}")
     print(f"sheets: {len(xls.sheet_names)} | '{SHEET}' shape: {raw.shape}")
     print(f"sector blocks (column, label): {list(sectors.items())}")
-    print(f"header columns: {len(headers)} | first: {headers.iloc[0]!r} | last: {headers.iloc[-1]!r}")
+    print(
+        f"header columns: {len(headers)} | first: {headers.iloc[0]!r} | last: {headers.iloc[-1]!r}"
+    )
     print(f"data rows: {len(data)} | last 2 labels: {data[state_col].tail(2).tolist()}")
     return xls.sheet_names
 
@@ -41,7 +43,9 @@ def main() -> None:
         if reference is None:
             reference = sheets
         elif sheets != reference:
-            print(f"!! sheet list differs from {files[0].name}: {set(sheets) ^ set(reference)}")
+            print(
+                f"!! sheet list differs from {files[0].name}: {set(sheets) ^ set(reference)}"
+            )
 
 
 if __name__ == "__main__":

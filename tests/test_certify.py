@@ -27,8 +27,6 @@ def test_same_file_twice_is_duplicate(make_workbook):
     assert second["source_url"] == first["source_url"]
 
 
-
-
 def test_detail_not_matching_total_is_rejected(make_workbook):
     def add_branches(grid, layout):
         grid.iat[layout.row("Estado 1"), layout.col(BANKING, BRANCHES)] += 5
