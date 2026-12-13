@@ -1,8 +1,8 @@
 # Source Assessment: CNBV Financial Inclusion Database
 
 - **Assessed by:** Adrián Yeudiel Galindo Gómez
-- **Date:** 2026-12-12
-- **Verdict:** ✅ **VIABLE WITH CONDITIONS** (see section 7)
+- **Date:** 2026-12-12 (updated 2026-12-13: provider notes, section 8)
+- **Verdict:** ✅ **VIABLE WITH CONDITIONS** (see sections 7 and 8)
 
 ## 1. Source identification
 
@@ -63,6 +63,8 @@ Results were identical in all 5 periods.
 | Text values inside numeric columns | Type errors or silent coercion | Map known codes (`"No aplica"`) to null explicitly and reject any other non-numeric value. |
 | Non-additive ratio columns | False reconciliation failures | Validate ratios by formula, not by sum. |
 | Re-delivery of an old file | A stale period loaded as new | Check the period in the file name and compare the hash against previous loads. |
+| Provider adjustments (discarded or repeated bank data) | Totals are complete in form but not in content; automated checks still pass | Review the `Ficha técnica` of every load and record the in-scope adjustments (section 8). |
+| Banks entering or leaving the system | Quarter-on-quarter changes mix real growth with changes in the set of banks | Record bank movements per period (section 8) and mention them next to any comparison. |
 
 **Conditions for ingestion** (they become the rules in `config/rules.yaml`, stage 2):
 
@@ -73,3 +75,37 @@ Results were identical in all 5 periods.
 5. Detail rows reconcile with `Nacional` in every additive metric.
 6. Ratio columns match their formula within a tolerance of 0.0001.
 7. The file's period and SHA-256 are new compared with previous loads.
+8. **Manual:** before publishing a load, a person reviews the `Ficha técnica` sheet and records the adjustments and bank movements that affect commercial banking (section 8).
+
+## 8. Provider notes (`Ficha técnica` sheet)
+
+Every workbook includes a `Ficha técnica` sheet with the data sources, the changes in the set of institutions, and the adjustments the CNBV made to the data reported by each institution. It was reviewed for all 5 periods on 2026-12-13. Only entries for commercial banks are in scope; they are the institutions whose CASFIM code starts with `040` (the code prefix was inferred from the institution names, not from an official catalog).
+
+None of the issues below can be detected by the automated checks: the detail rows still reconcile with `Nacional`, and there are no nulls or negatives. A certified load is therefore **structurally valid, with the known provider caveats listed here.**
+
+### 8.1 Data origin
+
+- Infrastructure and transaction figures come from CNBV regulatory report **R24 B-2422**. For 2026-03, the sheet gives 2026-09-14 as its update date.
+- The sheet does **not** define "adult population" or name the source of the population figures. This remains an open question for the publisher.
+
+### 8.2 Adjustments to commercial bank data
+
+- **Pagatodo (040148): ATM transactions discarded, in all 5 periods.**
+  - Affects `Transacciones en cajeros automáticos`: the commercial banking total is understated (completeness).
+  - The gap is the same in every period, so quarter-on-quarter changes are less affected than absolute levels.
+- **BBVA (040012): POS terminals repeated from the previous quarter, in 2026-03 only.**
+  - Affects `TPV`: BBVA's 2026-03 figure is not a new measurement (timeliness), so its change from 2025-12 to 2026-03 shows as zero.
+  - Open question: the note only names POS terminals; it is unknown whether `Establecimientos con TPV` or `Transacciones en TPV` were also repeated.
+- **Intercam Banco (040136): ATMs not broken down by type, from 2025-03 to 2025-12.** Low risk: the dataset uses the ATM total, not the breakdown.
+- **Banco Base (040145): ATMs not broken down by type, in 2025-12 and 2026-03.** Low risk, for the same reason.
+- **Kapital (040128): non-revolving credit repeated from the previous quarter, in 2025-12.** Out of scope: credit figures are in another sheet.
+
+### 8.3 Changes in the set of commercial banks
+
+- **2025-03:** Hey Banco started operations (2025-02-12).
+- **2025-06:** no movements.
+- **2025-09:** Kapital changed its legal name (2025-08-28). Same bank, so the set does not change.
+- **2025-12:** CIBanco's license was revoked (2025-10-09); Revolut Bank started operations (2025-11-03); Banfeliz changed its legal name (2025-11-28).
+- **2026-03:** Banco Plata started operations (2026-03-17).
+
+Impact: part of any quarter-on-quarter change in commercial banking can come from banks entering or leaving, not from growth (comparability).
