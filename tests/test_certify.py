@@ -22,7 +22,11 @@ def test_same_file_twice_is_duplicate(make_workbook):
     first = certify(path, rules)
     AUDIT_LOG.parent.mkdir(parents=True, exist_ok=True)
     AUDIT_LOG.write_text(json.dumps(first) + "\n", encoding="utf-8")
-    assert certify(path, rules)["status"] == "DUPLICATE"
+    second = certify(path, rules)
+    assert second["status"] == "DUPLICATE"
+    assert second["source_url"] == first["source_url"]
+
+
 
 
 def test_detail_not_matching_total_is_rejected(make_workbook):

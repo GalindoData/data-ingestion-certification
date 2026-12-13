@@ -306,7 +306,10 @@ def certify(path: Path, rules: dict) -> dict:
     ]
     if already:
         entry.update(
-            status="DUPLICATE", period=already[0]["period"], output=already[0]["output"]
+            status="DUPLICATE",
+            period=already[0]["period"],
+            output=already[0]["output"],
+            source_url=already[0]["source_url"],
         )
         return entry
 
@@ -344,9 +347,10 @@ def append_audit(entry: dict) -> None:
         fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
     rules = load_rules()
-    files = [Path(arg) for arg in sys.argv[1:]] or sorted(RAW_DIR.glob("*.xlsx"))
+    files = [Path(arg) for arg in args] or sorted(RAW_DIR.glob("*.xlsx"))
     statuses = []
     for path in files:
         entry = certify(path, rules)

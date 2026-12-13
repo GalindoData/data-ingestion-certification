@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from data-ingestion-certification!")
+"""Data Ingestion Certification & Catalog."""

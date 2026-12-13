@@ -194,8 +194,9 @@ def profile(path: Path) -> str:
     return "\n".join(lines)
 
 
-def main() -> None:
-    files = [Path(arg) for arg in sys.argv[1:]] or sorted(RAW_DIR.glob("*.xlsx"))
+def main(argv: list[str] | None = None) -> None:
+    args = sys.argv[1:] if argv is None else argv
+    files = [Path(arg) for arg in args] or sorted(RAW_DIR.glob("*.xlsx"))
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     for path in files:
         report = profile(path)
